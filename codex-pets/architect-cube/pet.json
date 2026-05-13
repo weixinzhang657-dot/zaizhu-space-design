@@ -1,0 +1,96 @@
+{
+  "schemaVersion": "codex.pet.v1",
+  "id": "architect-cube",
+  "name": "Architect Cube",
+  "description": "A minimalist architectural assistant pet: brutalist cube, robotic calm, quiet luxury palette.",
+  "author": "Codex",
+  "version": "1.0.0",
+  "mood": [
+    "calm",
+    "restrained",
+    "futuristic",
+    "professional"
+  ],
+  "visualStyle": {
+    "medium": "pixel-art",
+    "resolution": "low",
+    "palette": [
+      "#050506",
+      "#202124",
+      "#484a4e",
+      "#e6e8e8",
+      "#ffffff",
+      "#ae2a2f"
+    ],
+    "personality": "AI design director living inside Codex"
+  },
+  "sprites": {
+    "sheet": "sprites/sprite-sheet.png",
+    "conceptSource": "sprites/concept-source.png",
+    "frameWidth": 64,
+    "frameHeight": 64,
+    "columns": 4,
+    "rows": 5,
+    "scale": 3,
+    "anchor": {
+      "x": 32,
+      "y": 38
+    }
+  },
+  "states": {
+    "idle": {
+      "row": 0,
+      "frames": [0, 1, 2, 3],
+      "durationMs": 1200,
+      "loop": true,
+      "strip": "sprites/idle.png",
+      "description": "Slow floating breathing motion."
+    },
+    "thinking": {
+      "row": 1,
+      "frames": [0, 1, 2, 3],
+      "durationMs": 900,
+      "loop": true,
+      "strip": "sprites/thinking.png",
+      "description": "Rotating architectural wireframe around the cube body."
+    },
+    "working": {
+      "row": 2,
+      "frames": [0, 1, 2, 3],
+      "durationMs": 700,
+      "loop": true,
+      "strip": "sprites/working.png",
+      "description": "Tiny drafting lines and precision particles."
+    },
+    "success": {
+      "row": 3,
+      "frames": [0, 1, 2, 3],
+      "durationMs": 850,
+      "loop": false,
+      "strip": "sprites/success.png",
+      "description": "Soft white glow pulse."
+    },
+    "error": {
+      "row": 4,
+      "frames": [0, 1, 2, 3],
+      "durationMs": 650,
+      "loop": false,
+      "strip": "sprites/error.png",
+      "description": "Subtle red flicker."
+    }
+  },
+  "behavior": {
+    "defaultState": "idle",
+    "stateMap": {
+      "assistant.idle": "idle",
+      "assistant.thinking": "thinking",
+      "assistant.working": "working",
+      "assistant.success": "success",
+      "assistant.error": "error"
+    }
+  },
+  "accessibility": {
+    "label": "Small floating brutalist cube assistant with glowing eyes.",
+    "reducedMotionState": "idle"
+  }
+}

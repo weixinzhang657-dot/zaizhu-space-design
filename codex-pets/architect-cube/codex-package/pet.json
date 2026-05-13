@@ -1,0 +1,6 @@
+﻿{
+    "id":  "architect-cube",
+    "displayName":  "建筑方块",
+    "description":  "一只冷静、克制、像建筑设计总监一样住在 Codex 里的极简方块助手。",
+    "spritesheetPath":  "spritesheet.webp"
+}

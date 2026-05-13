@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>建筑方块</title>
+    <style>
+      :root {
+        --bg: #050506;
+        --panel: #101113;
+        --line: #2d2f33;
+        --text: #f2f4f4;
+        --muted: #8d9299;
+        --accent: #ffffff;
+        --danger: #ae2a2f;
+        --cell-w: 192px;
+        --cell-h: 208px;
+        --scale: 2;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background:
+          linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+          linear-gradient(180deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+          var(--bg);
+        background-size: 48px 48px;
+        color: var(--text);
+        font-family:
+          "Microsoft YaHei UI",
+          "Microsoft YaHei",
+          system-ui,
+          sans-serif;
+        letter-spacing: 0;
+      }
+
+      main {
+        width: min(920px, calc(100vw - 32px));
+        min-height: min(680px, calc(100vh - 32px));
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        border: 1px solid var(--line);
+        background: rgba(8, 9, 10, 0.92);
+      }
+
+      header,
+      footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      footer {
+        border-top: 1px solid var(--line);
+        border-bottom: 0;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: 18px;
+        font-weight: 600;
+      }
+
+      .status {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .stage {
+        position: relative;
+        display: grid;
+        place-items: center;
+        min-height: 420px;
+        overflow: hidden;
+      }
+
+      .axis {
+        position: absolute;
+        inset: auto 8% 19%;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, #44484d, transparent);
+      }
+
+      .pet-wrap {
+        position: relative;
+        width: calc(var(--cell-w) * var(--scale));
+        height: calc(var(--cell-h) * var(--scale));
+        transform: translateY(var(--float-y, 0));
+        transition: transform 180ms linear;
+        cursor: pointer;
+        image-rendering: pixelated;
+      }
+
+      .pet {
+        width: var(--cell-w);
+        height: var(--cell-h);
+        transform-origin: top left;
+        transform: scale(var(--scale));
+        background-image: url("../codex-package/spritesheet.png");
+        background-repeat: no-repeat;
+        background-position: 0 0;
+        image-rendering: pixelated;
+      }
+
+      .thought-ring {
+        position: absolute;
+        left: 50%;
+        top: 49%;
+        width: 148px;
+        height: 148px;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        transform: translate(-50%, -50%) rotate(0deg);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .state-thinking .thought-ring {
+        opacity: 1;
+        animation: ring 2s linear infinite;
+      }
+
+      .state-working .pet-wrap::after {
+        content: "";
+        position: absolute;
+        left: 31%;
+        top: 66%;
+        width: 38%;
+        height: 1px;
+        background: var(--accent);
+        box-shadow:
+          20px 12px 0 #6f7379,
+          -16px -110px 0 #f2f4f4;
+        animation: drafting 800ms steps(2, end) infinite;
+      }
+
+      .state-success .pet-wrap {
+        filter: drop-shadow(0 0 18px rgba(255, 255, 255, 0.65));
+      }
+
+      .state-error .pet-wrap {
+        filter: drop-shadow(0 0 10px rgba(174, 42, 47, 0.55));
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      button {
+        min-width: 72px;
+        min-height: 36px;
+        border: 1px solid var(--line);
+        background: #0b0c0d;
+        color: var(--text);
+        font: inherit;
+        font-size: 13px;
+        cursor: pointer;
+      }
+
+      button:hover,
+      button[data-active="true"] {
+        border-color: var(--accent);
+      }
+
+      button[data-state="error"]:hover,
+      button[data-state="error"][data-active="true"] {
+        border-color: var(--danger);
+      }
+
+      @keyframes ring {
+        to {
+          transform: translate(-50%, -50%) rotate(360deg);
+        }
+      }
+
+      @keyframes drafting {
+        50% {
+          opacity: 0.35;
+          transform: translateX(12px);
+        }
+      }
+
+      @media (max-width: 720px) {
+        :root {
+          --scale: 1.35;
+        }
+
+        main {
+          min-height: calc(100vh - 24px);
+        }
+
+        header,
+        footer {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+      }
+    </style>
+  </head>
+  <body class="state-idle">
+    <main>
+      <header>
+        <div>
+          <h1>建筑方块</h1>
+          <div class="status" id="status">待机中：安静悬浮，观察你的工作区。</div>
+        </div>
+        <div class="status">点击它也会回应你</div>
+      </header>
+
+      <section class="stage" aria-label="宠物预览">
+        <div class="axis"></div>
+        <div class="pet-wrap" id="petWrap" role="button" tabindex="0" aria-label="建筑方块">
+          <div class="pet" id="pet"></div>
+          <div class="thought-ring"></div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="controls" aria-label="互动状态">
+          <button data-state="idle" data-active="true">待机</button>
+          <button data-state="thinking">思考</button>
+          <button data-state="working">工作</button>
+          <button data-state="success">完成</button>
+          <button data-state="error">错误</button>
+          <button data-state="review">审阅</button>
+        </div>
+        <div class="status" id="hint">低分辨率像素图集，按 Codex 九行动画格式播放。</div>
+      </footer>
+    </main>
+
+    <script>
+      const pet = document.querySelector("#pet");
+      const petWrap = document.querySelector("#petWrap");
+      const statusEl = document.querySelector("#status");
+      const buttons = [...document.querySelectorAll("button[data-state]")];
+
+      const states = {
+        idle: { row: 0, frames: [0, 1, 2, 3, 4, 5], ms: [280, 110, 110, 140, 140, 320], text: "待机中：安静悬浮，观察你的工作区。" },
+        thinking: { row: 8, frames: [0, 1, 2, 3, 4, 5], ms: [150, 150, 150, 150, 150, 280], text: "思考中：线框围绕身体旋转，像在推敲空间比例。" },
+        working: { row: 7, frames: [0, 1, 2, 3, 4, 5], ms: [120, 120, 120, 120, 120, 220], text: "工作中：正在画极细的施工线。" },
+        success: { row: 3, frames: [0, 1, 2, 3], ms: [140, 140, 140, 280], text: "已完成：轻轻亮了一下，没有打扰任何人。" },
+        error: { row: 5, frames: [0, 1, 2, 3, 4, 5, 6, 7], ms: [140, 140, 140, 140, 140, 140, 140, 240], text: "出错了：红光闪了一下，它正在保持冷静。" },
+        review: { row: 8, frames: [0, 1, 2, 3, 4, 5], ms: [150, 150, 150, 150, 150, 280], text: "审阅中：它在用建筑总监的眼神看细节。" },
+      };
+
+      let current = "idle";
+      let frameIndex = 0;
+      let timer = 0;
+      let floatTick = 0;
+      const cellW = 192;
+      const cellH = 208;
+
+      function setFrame(stateName) {
+        const state = states[stateName];
+        const frame = state.frames[frameIndex % state.frames.length];
+        pet.style.backgroundPosition = `-${frame * cellW}px -${state.row * cellH}px`;
+        floatTick += 1;
+        const y = Math.round(Math.sin(floatTick / 3) * 5);
+        document.documentElement.style.setProperty("--float-y", `${y}px`);
+      }
+
+      function play(stateName) {
+        current = stateName;
+        frameIndex = 0;
+        clearTimeout(timer);
+        document.body.className = `state-${stateName}`;
+        statusEl.textContent = states[stateName].text;
+        buttons.forEach((button) => {
+          button.dataset.active = String(button.dataset.state === stateName);
+        });
+
+        const tick = () => {
+          const state = states[current];
+          setFrame(current);
+          const delay = state.ms[frameIndex % state.ms.length];
+          frameIndex += 1;
+          timer = setTimeout(tick, delay);
+        };
+
+        tick();
+      }
+
+      function cycle() {
+        const order = ["thinking", "working", "success", "review", "idle"];
+        const next = order[(order.indexOf(current) + 1) % order.length] || "thinking";
+        play(next);
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener("click", () => play(button.dataset.state));
+      });
+      petWrap.addEventListener("click", cycle);
+      petWrap.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+          event.preventDefault();
+          cycle();
+        }
+      });
+
+      play("idle");
+    </script>
+  </body>
+</html>
